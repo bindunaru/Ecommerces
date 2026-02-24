@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delivery Address</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #36d1dc, #5b86e5);
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        h4 {
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        ul li {
+            margin-bottom: 8px;
+            background: #f4f6f9;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        a {
+            text-decoration: none;
+            color: #5b86e5;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        form {
+            margin-top: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background-color: #5b86e5;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #3f63c7;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h3>Enter Delivery Address</h3>
+
+<div th:if="${addresses.size() > 0}">
+    <h4>Previous Addresses</h4>
+    <ul>
+        <li th:each="addr : ${addresses}">
+            <span th:text="${addr.street} + ', ' + ${addr.city} + ', ' + ${addr.zip}"></span>
+        </li>
+    </ul>
+    <a th:href="@{/address(newAddress=true)}">Add New Address</a>
+</div>
+
+<form th:action="@{/address}" th:object="${address}" method="post">
+    <input type="hidden" th:value="${user.id}" name="userId"/>
+
+    <label>Full Name:</label>
+    <input type="text" th:value="${user.name}" readonly />
+
+    <label>Address:</label>
+    <input type="text" th:field="*{street}" required />
+
+    <label>City:</label>
+    <input type="text" th:field="*{city}" required />
+
+    <label>Pincode:</label>
+    <input type="text" th:field="*{zip}" required />
+
+    <button type="submit">Proceed to Payment</button>
+</form>
+
+</div>
+
+</body>
+</html>

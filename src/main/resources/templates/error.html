@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Error</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to right, #ff416c, #ff4b2b);
+    }
+
+    .error-container {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        width: 350px;
+    }
+
+    h3 {
+        color: red;
+        font-size: 22px;
+        margin-bottom: 25px;
+    }
+
+    a {
+        text-decoration: none;
+        padding: 10px 25px;
+        background-color: #ff4b2b;
+        color: white;
+        border-radius: 6px;
+        font-size: 15px;
+        transition: 0.3s;
+        display: inline-block;
+    }
+
+    a:hover {
+        background-color: #e63e1f;
+    }
+</style>
+
+</head>
+
+<body>
+
+<div class="error-container">
+
+<h3>${error}</h3>
+<a href="/">Go Back</a>
+
+</div>
+
+</body>
+</html>

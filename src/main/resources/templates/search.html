@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Products</title>
+   <style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f4f6f9;
+}
+
+
+h2 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+#searchBox {
+    width: 60%;
+    padding: 10px;
+    display: block;
+    margin: 0 auto 20px auto;
+    border-radius: 25px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    outline: none;
+}
+
+#searchBox:focus {
+    border-color: #4CAF50;
+    box-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+}
+
+.product-card {
+    border: 1px solid #ddd;
+    padding: 15px;
+    margin: 10px;
+    display: inline-block;
+    width: 220px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: 0.3s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+}
+
+.product-card img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.product-card h4 {
+    margin: 10px 0 5px;
+}
+
+.product-card p {
+    font-weight: bold;
+    color: #4CAF50;
+}
+
+.quantity {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.quantity button {
+    padding: 5px 10px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    background: #4CAF50;
+    color: white;
+    border-radius: 5px;
+}
+
+.quantity button:hover {
+    background: #388E3C;
+}
+
+.add-cart-btn {
+    margin-top: 10px;
+    padding: 8px 15px;
+    background-color: #2196F3;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.add-cart-btn:hover {
+    background-color: #1976D2;
+}
+
+#miniCart {
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin: 30px auto;
+    max-width: 400px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+#miniCart h3 {
+    margin-top: 0;
+    text-align: center;
+}
+
+#miniCart div {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    font-size: 15px;
+}
+
+.proceed-btn {
+    display: block;
+    margin: 20px auto;
+    padding: 10px 25px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    font-size: 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.proceed-btn:hover {
+    background-color: #2E7D32;
+}
+</style>
+</head>
+<body>
+
+<h2>Search Product</h2>
+<input type="text" id="searchBox" placeholder="Type product name..." onkeyup="searchProduct()">
+
+<div id="results"> </div> 
+
+
+
+<div id="miniCart" style="display:none;">
+    <h3>Cart Items</h3>
+    <div id="cartItemsList"></div>
+</div>
+
+
+<button id="proceedDelivery" class="proceed-btn" style="display:none;" onclick="proceedToDelivery()">Proceed to Delivery</button>
+
+<script>
+let selectedProduct = null;
+let quantity = 1;
+let cartItems = []; 
+//searching function
+function searchProduct() {
+    let keyword = document.getElementById("searchBox").value;
+
+    if(keyword.length < 1) {
+        document.getElementById("results").innerHTML = "";
+        return;
+    }
+
+    fetch(`/searchProducts?keyword=${keyword}`)
+        .then(res => res.json())
+        .then(data => {
+            let resultsDiv = document.getElementById("results");
+            resultsDiv.innerHTML = "";
+
+            if(data.length == 0) {
+                resultsDiv.innerHTML = "<p>No product found</p>";
+                return;
+            }
+
+            data.forEach(product => {
+                let card = document.createElement("div");
+                card.className = "product-card";
+
+                let productJSON = encodeURIComponent(JSON.stringify(product));
+
+                card.innerHTML = `
+                    <img src="${product.imageUrl}" alt="${product.name}" onclick="selectProduct('${productJSON}')">
+                    <h4>${product.name}</h4>
+                    <p>₹${product.price}</p>
+                `;
+
+                resultsDiv.appendChild(card);
+            });
+        });
+}
+// i searched product display clicks on image it will work
+function selectProduct(productJSON) {
+    let product = JSON.parse(decodeURIComponent(productJSON));
+    selectedProduct = product;
+    quantity = 1;
+
+    let resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = `
+        <div class="product-card">
+            <img src="${product.imageUrl}" alt="${product.name}">
+            <h4>${product.name}</h4>
+            <p>₹${product.price}</p>
+            <div class="quantity">
+                <button onclick="decreaseQuantity()">-</button>
+                <span id="quantity">${quantity}</span>
+                <button onclick="increaseQuantity()">+</button>
+            </div>
+            <button class="add-cart-btn" onclick="addToCart()">Add to Cart</button>
+        </div>
+    `;
+}
+
+function decreaseQuantity() {
+    if(quantity > 1) {
+        quantity--;
+        document.getElementById("quantity").innerText = quantity;
+    }
+}
+
+function increaseQuantity() {
+    quantity++;
+    document.getElementById("quantity").innerText = quantity;
+}
+//add to cart operation done here while i click on the addtocart button 
+function addToCart() {
+    if(!selectedProduct) 
+    	return;
+    let formData = new FormData();
+    formData.append("productName", selectedProduct.name);
+    formData.append("price", selectedProduct.price);
+    formData.append("quantity", quantity);
+
+    fetch("/addToCart", 
+    	{
+        method: "POST",
+        body: formData
+    }).then(() => {
+        alert(`Added ${quantity} x ${selectedProduct.name} to cart`);
+        const existing = cartItems.find(item => item.name === selectedProduct.name);
+        if(existing) {
+            existing.quantity += quantity;
+        } else {
+            cartItems.push({...selectedProduct, quantity});
+        }
+        renderMiniCart();
+        document.getElementById("proceedDelivery").style.display = "block";
+        document.getElementById("searchBox").value = "";
+        document.getElementById("results").innerHTML = "";
+    });
+}
+//i want to show car detail i used this function
+function renderMiniCart() {
+    const miniCartDiv = document.getElementById("miniCart");
+    const cartItemsList = document.getElementById("cartItemsList");
+
+    miniCartDiv.style.display = cartItems.length > 0 ? "block" : "none";
+    cartItemsList.innerHTML = "";
+
+    cartItems.forEach(item => {
+        const div = document.createElement("div");
+        div.innerHTML = `<span>${item.name} x ${item.quantity}</span> <span>₹${item.price * item.quantity}</span>`;
+        cartItemsList.appendChild(div);
+    });
+}
+
+function proceedToDelivery() {
+    if(cartItems.length === 0) {
+        alert("Please add at least one product to the cart.");
+        return;
+    }
+    window.location.href = "/address";
+}
+</script>
+
+</body>
+</html>
